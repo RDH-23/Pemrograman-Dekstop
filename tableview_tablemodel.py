@@ -1,0 +1,36 @@
+import os
+import sys
+
+from PyQt6.QtCore import QSize, Qt
+from PyQt6.QtSql import QSqlDatabase, QSqlTableModel
+from PyQt6.QtWidgets import QApplication, QMainWindow, QTableView
+
+
+
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+
+        basedir = os.path.dirname(__file__)
+
+        db = QSqlDatabase("QSQLITE")
+        db.setDatabaseName(os.path.join(basedir, "pemesanan_makanan.sqlite"))
+        db.open()
+
+        self.table = QTableView()
+        self.model = QSqlTableModel(db=db)
+        self.table.setModel(self.model)
+
+        self.model.setTable("detail_transaksi")
+        idx = self.model.fieldIndex("id_detail")
+        self.model.select()
+
+        self.setMinimumSize(QSize(1024, 600))
+        self.setCentralWidget(self.table)
+
+
+app = QApplication(sys.argv)
+window = MainWindow()
+window.show()
+app.exec()

@@ -1,0 +1,41 @@
+Catatan Perkuliahan Pemrograman Dekstop
+
+Pertemuan ke-2
+Signal dan Event
+
+Pertemuan ke-3
+saat ini tidak ada perbedaan Qlabel dengan Qwidget
+QCheckBox
+
+PERTEMUAN KE-5
+sebelumnya kita menggunakan set geometry, sekarang kita menggunakan layout
+gunanya layout membantu kita meletakan widget
+
+Tugas UTS
+Kalkulator
+jumlah digit yang tampil sesuai dengan 3 nim terakhir anggota kelompok
+
+Operasi
+kali, bagi, tambah, kurang, sama dengan, 
+
+widget minimum tab widget
+1. grid (tombol tombol angkat)
+2. kombinasi (vbox dan hbox)
+
+tombol
+line edit
+menu
+
+
+PERTEMUAN KE-10
+pertemuan kemarin mengggunakan table view
+
+table ada 2 jenis
+table(sederhana) dan sql query(memberikan query untuk banyak table)
+
+menggunakan model qt_sql
+
+
+
+PERTEMUAN KE-12
+Pembahasan UAS
