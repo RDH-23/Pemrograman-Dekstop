@@ -32,6 +32,8 @@ class Ui_MainWindow(object):
         self.subwindow.setObjectName("subwindow")
         self.subwindow_2 = QtWidgets.QWidget()
         self.subwindow_2.setObjectName("subwindow_2")
+        self.subwindow_3 = QtWidgets.QWidget()
+        self.subwindow_3.setObjectName("subwindow_3")
         MainWindow.setCentralWidget(self.centralwidget)
         self.menubar = QtWidgets.QMenuBar(parent=MainWindow)
         self.menubar.setGeometry(QtCore.QRect(0, 0, 800, 22))
@@ -58,6 +60,7 @@ class Ui_MainWindow(object):
         MainWindow.setWindowTitle(_translate("MainWindow", "MainWindow"))
         self.subwindow.setWindowTitle(_translate("MainWindow", "Subwindow"))
         self.subwindow_2.setWindowTitle(_translate("MainWindow", "Subwindow"))
+        self.subwindow_3.setWindowTitle(_translate("MainWindow", "Subwindow"))
         self.menuWindows.setTitle(_translate("MainWindow", "Windows"))
         self.actionFirst_Window.setText(_translate("MainWindow", "First Window"))
         self.actionSecond_Window.setText(_translate("MainWindow", "Second Window"))
@@ -70,6 +73,7 @@ class MyForm(QtWidgets.QMainWindow):
         self.ui.setupUi(self)
         self.ui.mdiArea.addSubWindow(self.ui.subwindow)
         self.ui.mdiArea.addSubWindow(self.ui.subwindow_2)
+        self.ui.mdiArea.addSubWindow(self.ui.subwindow_3)
         self.ui.actionFirst_Window.triggered.connect(self.displayNext)
         self.ui.actionSecond_Window.triggered.connect(self.displayPrevious)
         self.setupSubWindows()
@@ -126,7 +130,6 @@ class MyForm(QtWidgets.QMainWindow):
             persen_diskon       DECIMAL(5,2)  NOT NULL DEFAULT 0,
             diskon_transaksi    DECIMAL(12,2) NOT NULL DEFAULT 0,
             keterangan_diskon   VARCHAR(255),
-            total_bayar         DECIMAL(12,2) NOT NULL DEFAULT 0,
             metode_pembayaran   VARCHAR(30),
             status_pesanan      VARCHAR(30)
         )""")
@@ -178,13 +181,13 @@ class MyForm(QtWidgets.QMainWindow):
 
         cursor.execute("""INSERT INTO TRANSAKSI
             (id_pelanggan, id_kasir, kode_kategori, tanggal_transaksi, total_harga,
-             persen_diskon, diskon_transaksi, keterangan_diskon, total_bayar,
+             persen_diskon, diskon_transaksi, keterangan_diskon,
              metode_pembayaran, status_pesanan) VALUES
-            (1, 1, 'REG', '2026-11-28 12:10:00', 60000,  0,  0,     'Tidak ada diskon', 60000,  'Tunai',    'Selesai'),
-            (2, 2, 'SLV', '2026-11-28 13:25:00', 90000,  5,  4500,  'Diskon Silver',    85500,  'QRIS',     'Selesai'),
-            (3, 1, 'GLD', '2026-11-29 18:40:00', 100000, 10, 10000, 'Diskon Gold',      90000,  'Transfer', 'Selesai'),
-            (4, 3, 'PLT', '2026-11-29 19:15:00', 210000, 15, 31500, 'Diskon Platinum',  178500, 'Debit',    'Selesai'),
-            (5, 4, 'MHS', '2026-11-30 11:50:00', 32000,  7,  2240,  'Diskon Mahasiswa', 29760,  'QRIS',     'Diproses')
+            (1, 1, 'REG', '2026-11-28 12:10:00', 60000,  0,  0,     'Tidak ada diskon',  'Tunai',    'Selesai'),
+            (2, 2, 'SLV', '2026-11-28 13:25:00', 90000,  5,  4500,  'Diskon Silver',  'QRIS',     'Selesai'),
+            (3, 1, 'GLD', '2026-11-29 18:40:00', 100000, 10, 10000, 'Diskon Gold',  'Transfer', 'Selesai'),
+            (4, 3, 'PLT', '2026-11-29 19:15:00', 210000, 15, 31500, 'Diskon Platinum', 'Debit',    'Selesai'),
+            (5, 4, 'MHS', '2026-11-30 11:50:00', 32000,  7,  2240,  'Diskon Mahasiswa',  'QRIS',     'Diproses')
         """)
 
         cursor.execute("""INSERT INTO DETAIL_TRANSAKSI
@@ -214,9 +217,7 @@ class MyForm(QtWidgets.QMainWindow):
         self.table = QTableView()
         self.model_tabel = QSqlQueryModel()
         self.model_tabel.setQuery("""
-            SELECT DETAIL_TRANSAKSI.id_detail,
-                   DETAIL_TRANSAKSI.id_transaksi,
-                   PELANGGAN.nama_pelanggan,
+            SELECT DETAIL_TRANSAKSI.id_transaksi,
                    MENU.nama_menu,
                    DETAIL_TRANSAKSI.jumlah,
                    DETAIL_TRANSAKSI.harga_satuan,
@@ -227,17 +228,14 @@ class MyForm(QtWidgets.QMainWindow):
             JOIN MENU ON DETAIL_TRANSAKSI.id_menu = MENU.id_menu
             JOIN TRANSAKSI ON DETAIL_TRANSAKSI.id_transaksi = TRANSAKSI.id_transaksi
             JOIN PELANGGAN ON TRANSAKSI.id_pelanggan = PELANGGAN.id_pelanggan
-            ORDER BY DETAIL_TRANSAKSI.id_detail ASC
         """, db)
-        self.model_tabel.setHeaderData(0, Qt.Orientation.Horizontal, "ID Detail")
-        self.model_tabel.setHeaderData(1, Qt.Orientation.Horizontal, "ID Transaksi")
-        self.model_tabel.setHeaderData(2, Qt.Orientation.Horizontal, "Pelanggan")
-        self.model_tabel.setHeaderData(3, Qt.Orientation.Horizontal, "Nama Menu")
-        self.model_tabel.setHeaderData(4, Qt.Orientation.Horizontal, "Jumlah")
-        self.model_tabel.setHeaderData(5, Qt.Orientation.Horizontal, "Harga Satuan")
-        self.model_tabel.setHeaderData(6, Qt.Orientation.Horizontal, "Diskon Item")
-        self.model_tabel.setHeaderData(7, Qt.Orientation.Horizontal, "Subtotal")
-        self.model_tabel.setHeaderData(8, Qt.Orientation.Horizontal, "Catatan")
+        self.model_tabel.setHeaderData(0, Qt.Orientation.Horizontal, "ID Transaksi")
+        self.model_tabel.setHeaderData(1, Qt.Orientation.Horizontal, "Nama Menu")
+        self.model_tabel.setHeaderData(2, Qt.Orientation.Horizontal, "Jumlah")
+        self.model_tabel.setHeaderData(3, Qt.Orientation.Horizontal, "Harga Satuan")
+        self.model_tabel.setHeaderData(4, Qt.Orientation.Horizontal, "Diskon Item")
+        self.model_tabel.setHeaderData(5, Qt.Orientation.Horizontal, "Subtotal")
+        self.model_tabel.setHeaderData(6, Qt.Orientation.Horizontal, "Catatan")
         self.table.setModel(self.model_tabel)
         layout_tabel = QVBoxLayout()
         layout_tabel.addWidget(self.table)
@@ -285,6 +283,29 @@ class MyForm(QtWidgets.QMainWindow):
         self.mapper.toFirst()
 
         self.ui.subwindow_2.setLayout(form)
+
+        # Subwindow 3
+        self.ui.subwindow_3.setWindowTitle("Table View - Laporan Transaksi")
+        self.table_3 = QTableView()
+        self.model_tabel_3 = QSqlQueryModel()
+        self.model_tabel_3.setQuery("""
+            SELECT DETAIL_TRANSAKSI.id_transaksi,
+                   PELANGGAN.nama_pelanggan,
+                   SUM(DETAIL_TRANSAKSI.subtotal)
+            FROM DETAIL_TRANSAKSI
+            JOIN MENU ON DETAIL_TRANSAKSI.id_menu = MENU.id_menu
+            JOIN TRANSAKSI ON DETAIL_TRANSAKSI.id_transaksi = TRANSAKSI.id_transaksi
+            JOIN PELANGGAN ON TRANSAKSI.id_pelanggan = PELANGGAN.id_pelanggan
+            GROUP BY DETAIL_TRANSAKSI.id_transaksi, PELANGGAN.nama_pelanggan
+            ORDER BY DETAIL_TRANSAKSI.id_transaksi ASC
+        """, db)
+        self.model_tabel_3.setHeaderData(0, Qt.Orientation.Horizontal, "ID Transaksi")
+        self.model_tabel_3.setHeaderData(1, Qt.Orientation.Horizontal, "Pelanggan")
+        self.model_tabel_3.setHeaderData(2, Qt.Orientation.Horizontal, "Total Harga")
+        self.table_3.setModel(self.model_tabel_3)
+        layout_tabel_3 = QVBoxLayout()
+        layout_tabel_3.addWidget(self.table_3)
+        self.ui.subwindow_3.setLayout(layout_tabel_3)
 
     def displayNext(self):
         self.ui.mdiArea.activateNextSubWindow()
