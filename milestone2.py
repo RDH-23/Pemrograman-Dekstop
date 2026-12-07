@@ -245,7 +245,6 @@ class MyForm(QtWidgets.QMainWindow):
 
         # Subwindow 2
         self.ui.subwindow_2.setWindowTitle("Mapper Control - Menu")
-        layout = QVBoxLayout()
         form = QFormLayout()
 
         self.id_menu = QSpinBox()
@@ -285,8 +284,7 @@ class MyForm(QtWidgets.QMainWindow):
 
         self.mapper.toFirst()
 
-        layout.addLayout(form)
-        self.ui.subwindow_2.setLayout(layout)
+        self.ui.subwindow_2.setLayout(form)
 
     def displayNext(self):
         self.ui.mdiArea.activateNextSubWindow()
